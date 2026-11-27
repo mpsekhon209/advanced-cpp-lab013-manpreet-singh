@@ -4,6 +4,7 @@
 #include "project/sorting.h"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -128,8 +129,8 @@ TEST_CASE("sorting handles alternating high and low values") {
 
     REQUIRE(SortingAlgorithms::isSorted(mergeResult));
     REQUIRE(SortingAlgorithms::isSorted(quickResult));
-    REQUIRE(mergeResult == std::vector<int>({-5, -5, -5, -5, -5, 5, 5, 5, 5}));
-    REQUIRE(quickResult == std::vector<int>({-5, -5, -5, -5, -5, 5, 5, 5, 5}));
+    REQUIRE(mergeResult == std::vector<int>({-5, -5, -5, -5, 5, 5, 5, 5, 5}));
+    REQUIRE(quickResult == std::vector<int>({-5, -5, -5, -5, 5, 5, 5, 5, 5}));
 }
 
 TEST_CASE("sorting preserves duplicate counts exactly") {
@@ -143,4 +144,18 @@ TEST_CASE("sorting preserves duplicate counts exactly") {
     REQUIRE(std::count(quickResult.begin(), quickResult.end(), 1) == 2);
     REQUIRE(std::count(quickResult.begin(), quickResult.end(), 2) == 2);
     REQUIRE(std::count(quickResult.begin(), quickResult.end(), 3) == 4);
+}
+
+TEST_CASE("sorting handles integer limits and large duplicate groups") {
+    std::vector<int> values(4096, 7);
+    values.front() = std::numeric_limits<int>::max();
+    values.back() = std::numeric_limits<int>::min();
+
+    const std::vector<int> expected(4094, 7);
+    std::vector<int> sortedExpected = expected;
+    sortedExpected.insert(sortedExpected.begin(), std::numeric_limits<int>::min());
+    sortedExpected.push_back(std::numeric_limits<int>::max());
+
+    REQUIRE(SortingAlgorithms::mergeSort(values) == sortedExpected);
+    REQUIRE(SortingAlgorithms::quickSort(values) == sortedExpected);
 }

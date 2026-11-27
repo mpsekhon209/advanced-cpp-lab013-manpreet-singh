@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstddef>
-#include <stdexcept>
+#include <utility>
 #include <vector>
 
 class SortingAlgorithms {
@@ -13,6 +13,7 @@ public:
 private:
     static void mergeSortRecursive(std::vector<int>& values, std::size_t left, std::size_t right);
     static void merge(std::vector<int>& values, std::size_t left, std::size_t mid, std::size_t right);
-    static void quickSortRecursive(std::vector<int>& values, int low, int high);
-    static int partition(std::vector<int>& values, int low, int high);
+    static void quickSortRecursive(std::vector<int>& values, std::size_t low, std::size_t high);
+    static std::pair<std::size_t, std::size_t> partition(
+        std::vector<int>& values, std::size_t low, std::size_t high);
 };
